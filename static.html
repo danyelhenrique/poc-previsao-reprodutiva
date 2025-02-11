@@ -1,0 +1,16 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Previsão reprodutiva</title>
+<body style="font-family:system-ui;max-width:640px;margin:40px auto">
+<h1>Matrizes por prioridade</h1><p>Uma por linha: id, paridade, dias desmame-cio, escore, temperatura</p>
+<textarea id="t" rows="6" cols="60">M1,3,5,3.0,24
+M2,7,13,1.9,33
+M3,2,6,3.2,27</textarea><br><button onclick="go()">Priorizar</button><ol id="o"></ol>
+<script>
+async function go(){
+  const items=document.getElementById('t').value.trim().split('\n').map(l=>{const [id,p,d,e,c]=l.split(',');
+    return {id,matriz:{paridade:+p,dias_desmame_cio:+d,escore_corporal:+e,temperatura_c:+c}}});
+  const r=await fetch('/rank',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(items)});
+  const o=document.getElementById('o');o.replaceChildren();
+  if(!r.ok){o.textContent='Entrada inválida';return}
+  for(const x of await r.json()){const li=document.createElement('li');li.textContent=`${x.id}: ${(x.prob_fecundacao*100).toFixed(0)}%${x.alerta?' (atenção)':''}`;o.append(li)}
+}
+</script></body></html>
